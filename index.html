@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco Points - Green Campus Reward System</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f7f4;
+            color: #1b4332;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            background-color: #2d6a4f;
+            color: white;
+            padding: 20px 24px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        header p {
+            margin: 4px 0 0;
+            opacity: 0.92;
+        }
+        .user-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.9rem;
+        }
+        .logout-link {
+            color: #1b4332;
+            background: #d8f3dc;
+            text-decoration: none;
+            padding: 7px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+        .logout-link:hover {
+            background: white;
+        }
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: white;
+            flex: 1;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+            border-bottom: 4px solid #40916c;
+        }
+        .stat-card h3 {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #52796f;
+        }
+        .stat-card p {
+            margin: 8px 0 0;
+            font-size: 1.35rem;
+            font-weight: bold;
+        }
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        .card h2 {
+            margin-top: 0;
+        }
+        form {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr) auto;
+            gap: 12px;
+            align-items: end;
+        }
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #b7e4c7;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #2d6a4f;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #1b4332;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #d8f3dc;
+        }
+        th {
+            background-color: #d8f3dc;
+        }
+        @media (max-width: 780px) {
+            form { grid-template-columns: 1fr; }
+            .stats-bar { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1>♻️ Eco Points: Green Campus Reward System</h1>
+            <p>Log recycled waste, earn points, and unlock campus rewards!</p>
+        </div>
+        <div class="user-bar">
+            <span>Signed in: <strong>{{ current_student_name }}</strong> ({{ current_reg_no }})</span>
+            <a class="logout-link" href="/logout">Switch Student</a>
+        </div>
+    </header>
+
+    <!-- Campus Summary Section -->
+    <div class="stats-bar">
+        <div class="stat-card">
+            <h3>Total Campus Waste Recycled</h3>
+            <p>{{ stats.total_waste }} kg</p>
+        </div>
+        <div class="stat-card">
+            <h3>Total Eco Points Awarded</h3>
+            <p>{{ stats.total_points }} pts</p>
+        </div>
+        <div class="stat-card">
+            <h3>Top Green Contributor</h3>
+            <p>{{ stats.top_student }}</p>
+        </div>
+    </div>
+
+    <!-- Waste Logging Form -->
+    <div class="card">
+        <h2>Log Recycled Waste</h2>
+        <form method="POST" action="/">
+            <div>
+                <label for="reg_no">Roll No</label>
+                <input type="text" id="reg_no" name="reg_no" value="{{ current_reg_no }}" required>
+            </div>
+            <div>
+                <label for="student_name">Student Name</label>
+                <input type="text" id="student_name" name="student_name" value="{{ current_student_name }}" required>
+            </div>
+            <div>
+                <label for="waste_type">Waste Category</label>
+                <select id="waste_type" name="waste_type">
+                    <option value="plastic">Plastic (15 pts/kg)</option>
+                    <option value="paper">Paper (10 pts/kg)</option>
+                    <option value="ewaste">E-Waste (30 pts/kg)</option>
+                    <option value="organic">Organic (5 pts/kg)</option>
+                </select>
+            </div>
+            <div>
+                <label for="weight_kg">Weight (kg)</label>
+                <input type="number" id="weight_kg" name="weight_kg" step="0.1" min="0.1" placeholder="e.g., 2.5" required>
+            </div>
+            <button type="submit">Add Points</button>
+        </form>
+        <small style="color: #52796f; display: block; margin-top: 10px;">
+            *Tip: Recycle 5 kg or more in a single entry to get a 20% bonus!
+        </small>
+    </div>
+
+    <!-- Student Leaderboard -->
+    <div class="card">
+        <h2>🏆 Campus Eco Leaderboard</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Roll No</th>
+                    <th>Student</th>
+                    <th>Waste Recycled</th>
+                    <th>Eco Points</th>
+                    <th>Reward Tier</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in leaderboard %}
+                <tr>
+                    <td>#{{ loop.index }}</td>
+                    <td>{{ student.reg_no }}</td>
+                    <td><strong>{{ student.name }}</strong></td>
+                    <td>{{ student.waste_kg }} kg</td>
+                    <td>{{ student.points }} pts</td>
+                    <td>{{ student.tier }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const regInput = document.getElementById("reg_no");
+    const nameInput = document.getElementById("student_name");
+
+    regInput.addEventListener("input", async () => {
+        const regNo = regInput.value.trim().toUpperCase();
+        if (!regNo) return;
+        const res = await fetch(`/api/student/${encodeURIComponent(regNo)}`);
+        const data = await res.json();
+        if (data.found) {
+            nameInput.value = data.student_name;
+        }
+    });
+</script>
+
+</body>
+</html>

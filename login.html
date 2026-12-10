@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login - Eco Points</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f7f4;
+            color: #1b4332;
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-card {
+            background: white;
+            width: 100%;
+            max-width: 420px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+            border-top: 6px solid #2d6a4f;
+        }
+        h1 {
+            margin: 0 0 8px;
+            font-size: 1.5rem;
+            color: #1b4332;
+        }
+        p.subtitle {
+            margin: 0 0 22px;
+            color: #52796f;
+            font-size: 0.92rem;
+        }
+        .field {
+            margin-bottom: 16px;
+        }
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+        input {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #b7e4c7;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+        }
+        input:focus {
+            outline: none;
+            border-color: #2d6a4f;
+        }
+        .status-msg {
+            font-size: 0.82rem;
+            margin-top: 6px;
+            min-height: 18px;
+            color: #2d6a4f;
+            font-weight: 600;
+        }
+        button {
+            width: 100%;
+            background-color: #2d6a4f;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+        button:hover {
+            background-color: #1b4332;
+        }
+        .hint {
+            margin-top: 16px;
+            font-size: 0.8rem;
+            color: #52796f;
+            background: #f0f7f4;
+            padding: 10px 12px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <h1>♻️ Eco Points Login</h1>
+        <p class="subtitle">Enter your Roll / Register No to auto-fill your name</p>
+
+        <form method="POST" action="/login">
+            <div class="field">
+                <label for="reg_no">Register / Roll No</label>
+                <input
+                    type="text"
+                    id="reg_no"
+                    name="reg_no"
+                    placeholder="e.g., 24ITR001"
+                    autocomplete="off"
+                    required
+                    autofocus
+                >
+                <div id="lookup-status" class="status-msg"></div>
+            </div>
+
+            <div class="field">
+                <label for="student_name">Student Name</label>
+                <input
+                    type="text"
+                    id="student_name"
+                    name="student_name"
+                    placeholder="Auto-fills when Roll No is found"
+                    required
+                >
+            </div>
+
+            <button type="submit">Continue to Eco Points</button>
+        </form>
+
+        <div class="hint">
+            Try sample Roll Nos: <strong>24ITR001</strong> or <strong>24ITR002</strong>, or enter a new Roll No and name.
+        </div>
+    </div>
+
+    <script>
+        const regNoInput = document.getElementById("reg_no");
+        const nameInput = document.getElementById("student_name");
+        const statusEl = document.getElementById("lookup-status");
+
+        let lookupTimer = null;
+
+        async function lookupStudent() {
+            const regNo = regNoInput.value.trim().toUpperCase();
+            if (!regNo) {
+                statusEl.textContent = "";
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/student/${encodeURIComponent(regNo)}`);
+                const data = await res.json();
+
+                if (data.found) {
+                    nameInput.value = data.student_name;
+                    statusEl.style.color = "#2d6a4f";
+                    statusEl.textContent = `✓ Found ${data.student_name} (${data.points} pts) — name auto-filled`;
+                } else {
+                    statusEl.style.color = "#52796f";
+                    statusEl.textContent = "New Roll No — please enter your name";
+                }
+            } catch (err) {
+                statusEl.textContent = "";
+            }
+        }
+
+        regNoInput.addEventListener("input", () => {
+            clearTimeout(lookupTimer);
+            lookupTimer = setTimeout(lookupStudent, 200);
+        });
+
+        regNoInput.addEventListener("blur", lookupStudent);
+    </script>
+</body>
+</html>
